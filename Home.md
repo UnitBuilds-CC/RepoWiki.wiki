@@ -1,37 +1,63 @@
-# RepoWiki
+# index
 
-> Rust tool generating structured wiki docs for codebases using indexed LLM analysis.
+> Parses, resolves, and structures source code into a navigable project index for downstream LLM documentation generation.
 
-RepoWiki is a Rust rewrite of an original Python project designed to automatically generate comprehensive wiki documentation for software repositories. It operates through a terminal or built-in web server, producing Markdown, HTML, or JSON output without external runtimes or Docker containers.
+The index module transforms raw repository files into a unified, queryable representation. It handles multi-language symbol extraction without relying on heavy AST libraries, resolves cross-file imports, constructs a call graph for dependency tracing, and groups files into logical modules. This structured output provides the foundational context required for accurate, code-aware LLM documentation generation.
 
-The architecture replaces raw source ingestion with a deterministic pre-indexing step that extracts symbols, imports, and dependency graphs. This structured index feeds language models, reducing token consumption by roughly 85 percent per module while keeping descriptions grounded in actual code.
+## Files
 
-It supports six programming languages, respects .gitignore rules, caches LLM responses in a local SQLite database, and includes auto-generated Mermaid diagrams, PageRank-based reading paths, and cross-linked symbol references.
+### `crates/index/Cargo.toml`
 
-## Tech Stack
+Declares crate metadata and runtime dependencies including regex parsing utilities and core model definitions.
 
-- **Rust** 1.75+ (language)
-- **TypeScript** 6.0.2 (language)
-- **Axum** 0.8 (framework)
-- **Tokio** 1 (runtime)
-- **SQLite** bundled (database)
-- **Vite** 8.0.8 (build_tool)
-- **React** 19.2.5 (library)
+### `crates/index/src/extract.rs`
 
-## Key Features
+Implements language-specific parsers for Python, Rust, TypeScript, Go, and Java to extract symbols, imports, parameters, docstrings, and structural fields.
 
-- Indexed analysis cuts LLM token costs by approximately 85 percent
-- Single static binary with zero runtime dependencies
-- Supports Python, JS/TS, Go, Rust, Java, and C/C++
-- Auto-generated Mermaid architecture diagrams and PageRank reading paths
-- Cross-linked symbol pages and relative navigation in exports
-- Incremental re-runs with local SQLite caching
-- CLI and web server interfaces with WebSocket chat support
+- `extract_symbols` (function) - Dispatches to language-specific extractors based on file extension.
+- `compute_metrics` (function) - Calculates complexity and structural metrics for a given code snippet.
+- `extract_python` (function) - Parses Python source to return indexed symbols and imports.
+- `extract_rust` (function) - Parses Rust source to return indexed symbols and imports.
+- `extract_typescript` (function) - Parses TypeScript source to return indexed symbols and imports.
+- `extract_go` (function) - Parses Go source to return indexed symbols and imports.
+- `extract_java` (function) - Parses Java source to return indexed symbols and imports.
 
-## Getting Started
+### `crates/index/src/flow.rs`
 
-1. Clone the repository and navigate to the root directory.
-2. Install the Rust toolchain if not already present.
-3. Run cargo build --release to compile the binary.
-4. Set an LLM provider API key via environment variable or repowiki config set api_key.
-5. Execute repowiki scan <path_or_url> to generate documentation.
+Traces function/method calls between symbols to build a directed call graph representing execution dependencies.
+
+- `trace_flow` (function) - Analyzes extracted symbols to generate CallEdge objects mapping caller-callee relationships.
+- `build_outgoing` (function) - Constructs outgoing call edges for a specific symbol based on detected invocation patterns.
+
+### `crates/index/src/lib.rs`
+
+Orchestrates the entire indexing pipeline, coordinating file reading, caching, extraction, import resolution, call graph generation, and module grouping.
+
+- `build_index` (function) - Public entry point that processes a file list and returns a complete ProjectIndex.
+- `index_one_file` (function) - Handles single-file processing including cache validation and language dispatch.
+- `build_symbol_index` (function) - Creates a fast lookup map from symbol names to their defining file paths.
+- `group_into_module_indices` (function) - Clusters related files into logical ModuleIndex units based on naming and path conventions.
+- `format_module_context` (function) - Generates a concise textual summary of a module's contents for prompt injection.
+
+### `crates/index/src/resolve.rs`
+
+Resolves abstract import statements to concrete file paths using language-specific heuristics and path normalization.
+
+- `resolve_imports` (function) - Maps all extracted imports across the project to their actual source locations.
+- `resolve_python_module` (function) - Applies Python sys.path and relative import logic to locate target modules.
+- `build_candidates` (function) - Generates potential file paths for an import based on source location and language rules.
+
+## Key Concepts
+
+- **Regex-Based Language Parsing**: Avoids heavy AST compilation by using targeted regex and indentation analysis for rapid, broad-spectrum symbol extraction across multiple languages.
+- **Content-Addressed Caching**: Uses content hashes to skip unchanged files during indexing, significantly reducing rebuild times for large repositories.
+- **Call Graph Construction**: Transforms flat symbol lists into relational edges, enabling traversal of execution paths and dependency chains for contextual documentation.
+- **Logical Module Grouping**: Aggregates individual files into cohesive modules based on naming/path patterns, providing higher-level context for LLM prompts.
+
+## Internal Relationships
+
+- `crates/index/src/lib.rs` → `crates/index/src/extract.rs`: lib.rs delegates raw source parsing to extract.rs to populate IndexedFile structures.
+- `crates/index/src/lib.rs` → `crates/index/src/resolve.rs`: lib.rs passes unresolved imports from extract.rs to resolve.rs to establish cross-file links.
+- `crates/index/src/lib.rs` → `crates/index/src/flow.rs`: lib.rs uses resolved symbols and imports to invoke trace_flow, constructing the dependency graph.
+- `crates/index/src/extract.rs` → `crates/index/src/resolve.rs`: extract.rs produces IndexedImport records that serve as input for resolve.rs path resolution.
+- `crates/index/src/lib.rs` → `crates/index/Cargo.toml`: lib.rs depends on dependencies declared in Cargo.toml, specifically regex and repowiki_core models.

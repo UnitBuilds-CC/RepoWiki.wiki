@@ -1,6 +1,6 @@
 # RepoWiki
 
-- [Overview](Home)
+- [Overview](index)
 - [Architecture](architecture)
 - **Modules**
   - [frontend](frontend)
@@ -8,10 +8,10 @@
   - [export](export)
   - [root](root)
   - [index](index)
-  - [core](core)
   - [ingest](ingest)
   - [llm](llm)
   - [scanner](scanner)
+  - [core](core)
   - [.github](.github)
   - [analyzer](analyzer)
   - [cache](cache)
