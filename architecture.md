@@ -43,91 +43,91 @@ graph TD
 
 React-based web interface for viewing wikis, chatting, and rendering diagrams.
 
-Files: [`frontend/package.json`](modules/frontend), [`frontend/tsconfig.json`](modules/frontend), [`frontend/vite.config.ts`](modules/frontend), [`frontend/src/App.tsx`](modules/frontend), [`frontend/index.html`](modules/frontend), [`frontend/package-lock.json`](modules/frontend), [`frontend/src/components/MermaidDiagram.tsx`](modules/frontend), [`frontend/src/components/SettingsModal.tsx`](modules/frontend), [`frontend/src/components/WikiContent.tsx`](modules/frontend), [`frontend/src/components/WikiSidebar.tsx`](modules/frontend), [`frontend/src/index.css`](modules/frontend), [`frontend/src/lib/api.ts`](modules/frontend), [`frontend/src/main.tsx`](modules/frontend), [`frontend/src/pages/ChatView.tsx`](modules/frontend), [`frontend/src/pages/Home.tsx`](modules/frontend), [`frontend/src/pages/WikiView.tsx`](modules/frontend), [`frontend/src/stores/wiki.ts`](modules/frontend), [`frontend/src/vite-env.d.ts`](modules/frontend)
+Files: [`frontend/package.json`](frontend), [`frontend/tsconfig.json`](frontend), [`frontend/vite.config.ts`](frontend), [`frontend/src/App.tsx`](frontend), [`frontend/index.html`](frontend), [`frontend/package-lock.json`](frontend), [`frontend/src/components/MermaidDiagram.tsx`](frontend), [`frontend/src/components/SettingsModal.tsx`](frontend), [`frontend/src/components/WikiContent.tsx`](frontend), [`frontend/src/components/WikiSidebar.tsx`](frontend), [`frontend/src/index.css`](frontend), [`frontend/src/lib/api.ts`](frontend), [`frontend/src/main.tsx`](frontend), [`frontend/src/pages/ChatView.tsx`](frontend), [`frontend/src/pages/Home.tsx`](frontend), [`frontend/src/pages/WikiView.tsx`](frontend), [`frontend/src/stores/wiki.ts`](frontend), [`frontend/src/vite-env.d.ts`](frontend)
 
 ### server
 
 Axum HTTP and WebSocket server providing REST APIs and serving the static frontend.
 
-Files: [`crates/server/Cargo.toml`](modules/server), [`crates/server/src/lib.rs`](modules/server), [`crates/server/src/models.rs`](modules/server), [`crates/server/src/routers/chat.rs`](modules/server), [`crates/server/src/routers/mod.rs`](modules/server), [`crates/server/src/routers/scan.rs`](modules/server), [`crates/server/src/routers/wiki.rs`](modules/server)
+Files: [`crates/server/Cargo.toml`](server), [`crates/server/src/lib.rs`](server), [`crates/server/src/models.rs`](server), [`crates/server/src/routers/chat.rs`](server), [`crates/server/src/routers/mod.rs`](server), [`crates/server/src/routers/scan.rs`](server), [`crates/server/src/routers/wiki.rs`](server)
 
 ### export
 
 Formats analyzed wiki data into HTML, JSON, or Markdown outputs.
 
-Files: [`crates/export/Cargo.toml`](modules/export), [`crates/export/src/html.rs`](modules/export), [`crates/export/src/json_export.rs`](modules/export), [`crates/export/src/lib.rs`](modules/export), [`crates/export/src/markdown.rs`](modules/export), [`crates/export/src/site.rs`](modules/export)
+Files: [`crates/export/Cargo.toml`](export), [`crates/export/src/html.rs`](export), [`crates/export/src/json_export.rs`](export), [`crates/export/src/lib.rs`](export), [`crates/export/src/markdown.rs`](export), [`crates/export/src/site.rs`](export)
 
 ### root
 
 Project root containing workspace configuration, documentation, and environment templates.
 
-Files: [`.env.example`](modules/root), [`Cargo.toml`](modules/root), [`README.md`](modules/root), [`.gitignore`](modules/root), [`LICENSE`](modules/root), [`README_CN.md`](modules/root)
+Files: [`.env.example`](root), [`Cargo.toml`](root), [`README.md`](root), [`.gitignore`](root), [`LICENSE`](root), [`README_CN.md`](root)
 
 ### index
 
 Builds symbol indexes, computes complexity metrics, and resolves cross-file imports.
 
-Files: [`crates/index/Cargo.toml`](modules/index), [`crates/index/src/extract.rs`](modules/index), [`crates/index/src/flow.rs`](modules/index), [`crates/index/src/lib.rs`](modules/index), [`crates/index/src/resolve.rs`](modules/index)
+Files: [`crates/index/Cargo.toml`](index), [`crates/index/src/extract.rs`](index), [`crates/index/src/flow.rs`](index), [`crates/index/src/lib.rs`](index), [`crates/index/src/resolve.rs`](index)
 
 ### core
 
 Shared configuration management, model resolution, and foundational type definitions.
 
-Files: [`crates/core/Cargo.toml`](modules/core), [`crates/core/src/config.rs`](modules/core), [`crates/core/src/lib.rs`](modules/core), [`crates/core/src/models.rs`](modules/core)
+Files: [`crates/core/Cargo.toml`](core), [`crates/core/src/config.rs`](core), [`crates/core/src/lib.rs`](core), [`crates/core/src/models.rs`](core)
 
 ### ingest
 
 Handles repository cloning and URL parsing for GitHub and local filesystem sources.
 
-Files: [`crates/ingest/Cargo.toml`](modules/ingest), [`crates/ingest/src/github.rs`](modules/ingest), [`crates/ingest/src/lib.rs`](modules/ingest), [`crates/ingest/src/local.rs`](modules/ingest)
+Files: [`crates/ingest/Cargo.toml`](ingest), [`crates/ingest/src/github.rs`](ingest), [`crates/ingest/src/lib.rs`](ingest), [`crates/ingest/src/local.rs`](ingest)
 
 ### llm
 
 Manages communication with external LLM providers, handling prompts, messages, and responses.
 
-Files: [`crates/llm/Cargo.toml`](modules/llm), [`crates/llm/src/client.rs`](modules/llm), [`crates/llm/src/lib.rs`](modules/llm), [`crates/llm/src/prompts.rs`](modules/llm)
+Files: [`crates/llm/Cargo.toml`](llm), [`crates/llm/src/client.rs`](llm), [`crates/llm/src/lib.rs`](llm), [`crates/llm/src/prompts.rs`](llm)
 
 ### scanner
 
 Traverses directory trees, applies ignore patterns, and identifies target source files.
 
-Files: [`crates/scanner/Cargo.toml`](modules/scanner), [`crates/scanner/src/ignore_rules.rs`](modules/scanner), [`crates/scanner/src/lib.rs`](modules/scanner), [`crates/scanner/src/scan.rs`](modules/scanner)
+Files: [`crates/scanner/Cargo.toml`](scanner), [`crates/scanner/src/ignore_rules.rs`](scanner), [`crates/scanner/src/lib.rs`](scanner), [`crates/scanner/src/scan.rs`](scanner)
 
 ### github
 
 CI/CD workflows for continuous integration testing and package publishing.
 
-Files: [`.github/workflows/ci.yml`](modules/.github), [`.github/workflows/publish.yml`](modules/.github)
+Files: [`.github/workflows/ci.yml`](.github), [`.github/workflows/publish.yml`](.github)
 
 ### analyzer
 
 Orchestrates the analysis pipeline, tracks progress, generates overviews, and coordinates LLM requests.
 
-Files: [`crates/analyzer/Cargo.toml`](modules/analyzer), [`crates/analyzer/src/lib.rs`](modules/analyzer)
+Files: [`crates/analyzer/Cargo.toml`](analyzer), [`crates/analyzer/src/lib.rs`](analyzer)
 
 ### cache
 
 Provides persistent SQLite-based caching for LLM results and computed metrics.
 
-Files: [`crates/cache/Cargo.toml`](modules/cache), [`crates/cache/src/lib.rs`](modules/cache)
+Files: [`crates/cache/Cargo.toml`](cache), [`crates/cache/src/lib.rs`](cache)
 
 ### cli
 
 Command-line interface entry point that parses arguments and dispatches scan, serve, and chat commands.
 
-Files: [`crates/cli/Cargo.toml`](modules/cli), [`crates/cli/src/main.rs`](modules/cli)
+Files: [`crates/cli/Cargo.toml`](cli), [`crates/cli/src/main.rs`](cli)
 
 ### graph
 
 Constructs dependency graphs using PageRank ranking and maps module relationships.
 
-Files: [`crates/graph/Cargo.toml`](modules/graph), [`crates/graph/src/lib.rs`](modules/graph)
+Files: [`crates/graph/Cargo.toml`](graph), [`crates/graph/src/lib.rs`](graph)
 
 ### rag
 
 Implements Retrieval-Augmented Generation indexing and chunking for efficient context retrieval.
 
-Files: [`crates/rag/Cargo.toml`](modules/rag), [`crates/rag/src/lib.rs`](modules/rag)
+Files: [`crates/rag/Cargo.toml`](rag), [`crates/rag/src/lib.rs`](rag)
 
 ## Sequence Diagram
 

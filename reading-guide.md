@@ -4,19 +4,19 @@ This codebase separates a Rust-based backend engine from a TypeScript frontend. 
 
 ## Step 1: Configuration & Project Scaffold (~5 min)
 
-**Files:** [`.env.example`](modules/root), [`Cargo.toml`](modules/root), [`README.md`](modules/root), [`crates/analyzer/Cargo.toml`](modules/analyzer), [`crates/core/Cargo.toml`](modules/core)
+**Files:** [`.env.example`](root), [`Cargo.toml`](root), [`README.md`](root), [`crates/analyzer/Cargo.toml`](analyzer), [`crates/core/Cargo.toml`](core)
 
 Identify required environment variables, workspace organization, and dependency versions. Look for how the Rust crates are partitioned, feature flags, build profiles, and how the CLI versus server binaries are configured to understand the project's operational boundaries and startup requirements.
 
 ## Step 2: Frontend Entry Point & Global State (~5 min)
 
-**Files:** [`frontend/src/App.tsx`](modules/frontend), [`frontend/src/stores/wiki.ts`](modules/frontend)
+**Files:** [`frontend/src/App.tsx`](frontend), [`frontend/src/stores/wiki.ts`](frontend)
 
 Trace how the application initializes, sets up routing, and mounts root components. Examine the global store structure to understand how wiki data, chat history, and UI state are persisted, synchronized, and consumed across different views before diving into individual pages.
 
 ## Step 3: API Abstraction & Client Contract (~5 min)
 
-**Files:** [`frontend/src/lib/api.ts`](modules/frontend)
+**Files:** [`frontend/src/lib/api.ts`](frontend)
 
 Analyze how the frontend abstracts HTTP requests, handles headers/authentication, manages error responses, and maps to backend endpoints. This file defines the communication contract between the UI and the Rust server, making it critical for debugging integration issues and understanding request lifecycle.
 
@@ -40,7 +40,7 @@ Map out HTTP endpoints, request/response schemas, and streaming progress mechani
 
 ## Step 7: Frontend Views & Interactive Components (~15 min)
 
-**Files:** [`frontend/src/pages/Home.tsx`](modules/frontend), [`frontend/src/pages/WikiView.tsx`](modules/frontend), [`frontend/src/pages/ChatView.tsx`](modules/frontend), [`frontend/src/components/WikiContent.tsx`](modules/frontend), [`frontend/src/components/WikiSidebar.tsx`](modules/frontend), [`frontend/src/components/MermaidDiagram.tsx`](modules/frontend), [`frontend/src/components/SettingsModal.tsx`](modules/frontend)
+**Files:** [`frontend/src/pages/Home.tsx`](frontend), [`frontend/src/pages/WikiView.tsx`](frontend), [`frontend/src/pages/ChatView.tsx`](frontend), [`frontend/src/components/WikiContent.tsx`](frontend), [`frontend/src/components/WikiSidebar.tsx`](frontend), [`frontend/src/components/MermaidDiagram.tsx`](frontend), [`frontend/src/components/SettingsModal.tsx`](frontend)
 
 Observe how pages compose shared components, handle user interactions like chat queries and wiki navigation, render Mermaid diagrams, and manage modal states. Note how state from the global store flows down to these presentational components and how side effects are triggered.
 
