@@ -1,70 +1,81 @@
 # export
 
-> Converts the internal Wiki data model into static documentation formats (Markdown, JSON, HTML) with incremental write optimization.
+> Converts internally analyzed wiki structures into multiple static output formats for distribution and consumption.
 
-The export module transforms the centralized Wiki representation into distributable static assets. It supports three primary output formats while implementing a state-tracking mechanism to skip unchanged files, reducing disk I/O and build times. Each formatter consumes the same Wiki struct but applies format-specific serialization, markdown parsing, and template rendering logic.
+The export module transforms the project's internal Wiki representation—built from LLM-indexed codebase analysis—into human-readable and machine-parseable documentation artifacts. It supports three primary output targets: Markdown (optimized for version control and GitHub wikis), JSON (for programmatic consumption or static site generators), and HTML (for direct web viewing). The module emphasizes efficiency through incremental file writing, state/version tracking to skip unchanged content, and robust sanitization to prevent XSS or broken links. Submodules handle format-specific rendering, serialization, and site scaffolding, all orchestrated through a unified Wiki interface.
 
 ## Files
 
+### `crates/export/Cargo.toml`
+
+Package manifest defining dependencies, crate metadata, and build configuration for the export module.
+
 ### `crates/export/src/html.rs`
 
-Generates a complete HTML documentation site from the Wiki model.
+Renders the wiki as a static HTML site. Handles markdown-to-HTML conversion, link resolution, path normalization, and HTML escaping. Uses embedded templates for consistent layout and secure rendering.
 
-- `export_html` (function) - Orchestrates the full HTML generation pipeline, writing rendered pages to the specified output path.
-- `markdown_to_html` (function) - Converts markdown strings to HTML, resolving internal wiki links and handling cross-page references.
-- `inline_md` (function) - Processes inline markdown elements within HTML context, preserving formatting while sanitizing output.
-- `normalize_path` (function) - Standardizes relative paths for consistent link resolution across generated pages.
-- `html_escape` (function) - Sanitizes raw text to prevent XSS and ensure valid HTML output.
-- `HTML_TEMPLATE` (constant) - Base HTML structure used for all generated documentation pages.
-- `page` (constant) - Page-specific HTML template fragment containing head, body, and script placeholders.
+- `export_html` (function) - Main entry point; orchestrates HTML generation and writes files to disk.
+- `markdown_to_html` (function) - Parses markdown strings into HTML, resolving cross-page links.
+- `inline_md` (function) - Processes inline markdown snippets within larger documents.
+- `normalize_path` (function) - Sanitizes and standardizes relative paths for HTML anchors.
+- `html_escape` (function) - Prevents XSS by escaping special characters.
+- `HTML_TEMPLATE` (constant) - Base HTML layout template.
+- `page` (constant) - Template for individual documentation pages.
 
 ### `crates/export/src/json_export.rs`
 
-Serializes the Wiki structure and content into a flat JSON format for external tooling or API consumption.
+Serializes the wiki into a structured JSON payload. Defines data models for pages and navigation trees to enable programmatic consumption or integration with static site generators.
 
-- `JsonExport` (struct) - Top-level JSON container holding project metadata, serialized pages, and navigation sidebar.
-- `PageEntry` (struct) - Represents a single wiki page with its ID, title, markdown content, parent relationship, and sort order.
-- `SidebarEntry` (struct) - Mirrors the Wiki sidebar hierarchy for JSON-based navigation structures.
-- `export_json` (function) - Traverses the Wiki model, serializes pages and sidebar, and writes the final JSON file.
-- `serialize_sidebar` (function) - Recursively flattens the sidebar tree into a JSON-compatible vector of entries.
-
-### `crates/export/src/markdown.rs`
-
-Generates standard Markdown files with incremental write optimization to avoid redundant disk operations.
-
-- `ExportSummary` (struct) - Tracks metrics for the export run: files written, kept unchanged, and removed.
-- `StateFile` (struct) - Persists version, model metadata, and per-page input hashes to enable change detection.
-- `PageState` (struct) - Stores the hash of inputs for a specific page to determine if regeneration is needed.
-- `load_state` (function) - Reads the previous export state file to compare against current wiki contents.
-- `save_state` (function) - Writes updated state and page hashes after a successful export run.
-- `export_markdown` (function) - Main orchestrator that iterates through wiki pages, checks state, and writes only changed files.
-- `write_if_changed` (function) - Compares new content against existing files and disk state, skipping writes if identical.
-- `sidebar_text` (function) - Generates the markdown-formatted navigation sidebar.
-- `readme_text` (function) - Generates the root README.md file from the wiki root node.
-
-### `crates/export/src/site.rs`
-
-Creates a minimal HTML landing page to serve as the documentation site entry point.
-
-- `INDEX_HTML` (constant) - Static HTML string for the site loader/root index page.
-- `write_site_loader` (function) - Writes the INDEX_HTML file to the target directory, optionally customizing the title.
+- `JsonExport` (struct) - Root container holding project name, pages, and sidebar data.
+- `PageEntry` (struct) - Represents a single documentation page with metadata and content.
+- `SidebarEntry` (struct) - Models navigation nodes with hierarchical children.
+- `export_json` (function) - Traverses the wiki and writes serialized JSON to the target path.
+- `serialize_sidebar` (function) - Recursively flattens the sidebar tree into a JSON-compatible array.
 
 ### `crates/export/src/lib.rs`
 
-Module entry point that re-exports public APIs from submodules for clean external usage.
+Module root; re-exports public functions and types from submodules for external use.
+
+### `crates/export/src/markdown.rs`
+
+Generates version-controlled Markdown files. Implements incremental export logic to minimize I/O and preserve git history. Handles sidebar/README generation and internal link cleanup.
+
+- `STATE_FILENAME` (constant) - Filename for persisting export state across runs.
+- `STATE_VERSION` (constant) - Schema version for state file compatibility checks.
+- `ExportSummary` (struct) - Tracks counts of written, kept, and removed files.
+- `StateFile` (struct) - Persists export metadata including model, language, and page states.
+- `PageState` (struct) - Caches input hashes per page to detect modifications.
+- `load_state` (function) - Reads and deserializes the previous export state.
+- `save_state` (function) - Writes updated export metadata to disk.
+- `export_markdown` (function) - Iterates pages, applies change detection, and writes markdown files.
+- `eq` (method) - Compares two PageState instances for equality.
+- `write_if_changed` (function) - Performs atomic writes only when content differs from existing files.
+- `sidebar_text` (function) - Generates navigation markdown blocks.
+- `readme_text` (function) - Creates overview markdown for the repository root.
+- `strip_md_from_internal_links` (function) - Removes raw markdown syntax from links to ensure renderer compatibility.
+
+### `crates/export/src/site.rs`
+
+Scaffolds a basic HTML landing page for the exported site to serve as a navigation entry point.
+
+- `INDEX_HTML` (constant) - Template string for the site entry point.
+- `write_site_loader` (function) - Writes the index file to the target directory.
 
 ## Key Concepts
 
-- **Incremental Export**: Uses content hashing and a persisted state file to detect unchanged pages, skipping disk writes to speed up rebuilds and reduce I/O overhead.
-- **Unified Wiki Consumption**: All formatters accept the same repowiki_wiki::Wiki struct, ensuring a single source of truth regardless of output format.
-- **Link & Path Normalization**: Consistent path resolution and HTML escaping across formats prevent broken references and security vulnerabilities in generated docs.
-- **Template-Driven Rendering**: HTML output uses predefined templates (HTML_TEMPLATE, page) to maintain consistent styling and structure without runtime dependencies.
+- **Incremental Export**: Tracks file hashes and state versions to skip rewriting unchanged content, reducing I/O overhead and preserving clean git diffs.
+- **Format Abstraction**: A unified Wiki input is routed to format-specific renderers (MD, JSON, HTML) without coupling the core analysis engine to output concerns.
+- **Sanitization & Link Resolution**: Normalizes paths, escapes HTML, and strips raw markdown syntax from links to ensure cross-platform compatibility and security.
+- **State Persistence**: Uses versioned state files to maintain export continuity across tool runs, enabling reliable delta updates and preventing redundant processing.
 
 ## Internal Relationships
 
-- `lib.rs` → `html.rs`: lib.rs re-exports export_html and related types for direct consumption by CLI/web handlers.
-- `lib.rs` → `json_export.rs`: lib.rs exposes export_json and serialization structs to support programmatic wiki dumps.
-- `lib.rs` → `markdown.rs`: lib.rs aggregates markdown export functions and state management utilities.
-- `lib.rs` → `site.rs`: lib.rs provides write_site_loader to bootstrap the generated documentation directory.
-- `markdown.rs` → `html.rs`: Both modules parse and transform markdown content, but html.rs handles browser-safe rendering while markdown.rs focuses on source fidelity.
-- `html.rs` → `markdown.rs`: html.rs relies on similar path normalization and escaping logic patterns found in markdown.rs for consistent link handling.
+- `lib.rs` → `html.rs`: Aggregates and exposes HTML export functionality to consumers.
+- `lib.rs` → `json_export.rs`: Aggregates and exposes JSON serialization functionality to consumers.
+- `lib.rs` → `markdown.rs`: Aggregates and exposes Markdown generation and state management functionality to consumers.
+- `lib.rs` → `site.rs`: Aggregates and exposes site scaffolding functionality to consumers.
+- `html.rs` → `repowiki_wiki::Wiki`: Consumes the central Wiki struct to extract pages, titles, and content for HTML rendering.
+- `markdown.rs` → `repowiki_wiki::Wiki`: Consumes the central Wiki struct to extract pages, titles, and content for Markdown generation.
+- `markdown.rs` → `repowiki_cache::content_hash`: Uses content hashing to compute checksums for incremental export optimization.
+- `site.rs` → `html.rs`: Complements HTML export by providing the root navigation page that ties the generated site together.
+- `json_export.rs` → `repowiki_wiki::Wiki`: Consumes the central Wiki struct and SidebarItem definitions to serialize navigation and page data.

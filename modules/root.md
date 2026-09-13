@@ -1,43 +1,44 @@
 # root
 
-> Provides project scaffolding, configuration, and documentation required to initialize, build, and understand the Rust-based wiki generator.
+> Serves as the project scaffold and configuration hub for the Rust-based wiki documentation generator.
 
-This module contains all top-level metadata and configuration files necessary for development, deployment, and user onboarding. It establishes the build environment via Cargo, defines runtime configuration expectations through environment templates, enforces repository hygiene with ignore rules, and provides comprehensive bilingual documentation and legal terms to facilitate adoption and maintenance.
+Contains all non-code project infrastructure required to initialize, build, and understand the tool. It manages dependency resolution via Cargo, provides environment variable templates for LLM API keys and indexing parameters, enforces version control hygiene, and delivers comprehensive setup and usage instructions in both English and Chinese alongside licensing terms. This module exists to standardize the development workflow, ensure reproducible builds, and guide users through runtime configuration without exposing implementation details.
 
 ## Files
 
 ### `.env.example`
 
-Defines required environment variables for runtime configuration, ensuring consistent setup across development and production environments.
+Provides a template for required environment variables such as LLM provider credentials, base URLs, and indexer storage paths.
 
 ### `Cargo.toml`
 
-Specifies Rust crate metadata, dependencies, build targets, and feature flags required to compile and run the application.
+Defines the Rust package metadata, compiler settings, and external dependencies needed for AST parsing, vector indexing, and LLM client integration.
 
 ### `README.md`
 
-Provides English documentation covering installation, usage, architecture, and contribution guidelines for end users and developers.
+Documents installation steps, configuration requirements, and CLI usage workflows for English-speaking developers.
 
 ### `.gitignore`
 
-Prevents version control pollution by excluding build outputs, sensitive environment files, IDE configurations, and OS-specific artifacts.
+Excludes compiled binaries, cache directories, local environment files, and IDE metadata from version control to maintain repository cleanliness.
 
 ### `LICENSE`
 
-Establishes the legal framework for software distribution, modification, and liability limitations.
+Specifies the open-source license terms governing redistribution, modification, and liability limitations for the tool.
 
 ### `README_CN.md`
 
-Mirrors the English README to provide localized documentation for Chinese-speaking users and contributors.
+Mirrors the English documentation to provide parallel onboarding guidance for Chinese-speaking users and contributors.
 
 ## Key Concepts
 
-- **Environment Configuration**: Decouples sensitive and runtime-specific settings from source code to enable secure, reproducible deployments without exposing credentials.
-- **Bilingual Documentation**: Expands accessibility and community contribution by supporting major language markets without duplicating core application logic.
-- **Dependency Management**: Centralizes third-party library tracking in Cargo.toml to ensure deterministic builds, security auditing, and cost-effective LLM integration.
+- **Dependency Management**: Centralized in Cargo.toml to guarantee consistent crate versions and compiler flags across developer machines and CI pipelines.
+- **Environment-Driven Configuration**: Separates sensitive credentials and runtime paths from the codebase using .env templates, enabling secure and flexible deployment.
+- **Internationalization Support**: Dual README files maintain parity for global user onboarding without introducing localization frameworks into the core Rust codebase.
 
 ## Internal Relationships
 
-- `Cargo.toml` → `.env.example`: Build scripts or initialization routines read environment variables defined in the example file to configure compilation or runtime behavior.
-- `README.md` → `Cargo.toml`: Documentation references dependency management, build commands, and feature flags specified in the manifest.
-- `.gitignore` → `.env.example`: Ensures actual environment configuration files are excluded from commits while preserving the template for reference.
+- `Cargo.toml` → `README.md`: Dependencies declared in Cargo.toml must be resolved before the build and run commands documented in README.md can execute successfully.
+- `.env.example` → `Runtime Execution`: Variables defined in the template are loaded at startup to configure LLM authentication and indexer paths, decoupling secrets from source code.
+- `.gitignore` → `Build Artifacts`: Prevents auto-generated output, lock files, and local config overrides from polluting the repository history.
+- `README.md` → `README_CN.md`: Maintained as synchronized documentation tracks to ensure feature parity and consistent user guidance across language regions.

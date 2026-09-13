@@ -1,6 +1,6 @@
 # Symbol Index
 
-209 symbols across 13 modules.
+213 symbols across 13 modules.
 
 ## Const
 
@@ -12,9 +12,11 @@
 
 ### [export](modules/export)
 
-- [`HTML_TEMPLATE`](modules/export) - Base HTML structure used for all generated documentation pages.
-- [`INDEX_HTML`](modules/export) - Static HTML string for the site loader/root index page.
-- [`page`](modules/export) - Page-specific HTML template fragment containing head, body, and script placeholders.
+- [`HTML_TEMPLATE`](modules/export) - Base HTML layout template.
+- [`INDEX_HTML`](modules/export) - Template string for the site entry point.
+- [`STATE_FILENAME`](modules/export) - Filename for persisting export state across runs.
+- [`STATE_VERSION`](modules/export) - Schema version for state file compatibility checks.
+- [`page`](modules/export) - Template for individual documentation pages.
 
 ### [ingest](modules/ingest)
 
@@ -40,7 +42,7 @@
 
 ### [cli](modules/cli)
 
-- [`Commands`](modules/cli) - Defines available subcommands: map, scan, serve, cache-clear, index, chat, and config.
+- [`Commands`](modules/cli) - Maps CLI subcommands to their corresponding handler functions.
 
 ### [core](modules/core)
 
@@ -68,14 +70,14 @@
 
 ### [cli](modules/cli)
 
-- [`cmd_cache_clear`](modules/cli) - Deletes cached analysis results and LLM responses to force a complete regeneration.
-- [`cmd_chat`](modules/cli) - Runs an interactive REPL-style session that queries the LLM using indexed context and formatted prompts.
-- [`cmd_config`](modules/cli) - Manages LLM provider settings and model selection, resolving configurations at runtime.
-- [`cmd_index`](modules/cli) - Builds or loads the structured code index, which maps symbols and relationships to minimize tokens sent to the LLM.
-- [`cmd_map`](modules/cli) - Generates a visual dependency graph of the target repository and outputs it in formats like Mermaid or JSON.
-- [`cmd_scan`](modules/cli) - Traverses the filesystem to produce a structured ScanReport containing file paths, languages, and metadata.
-- [`cmd_serve`](modules/cli) - Initializes an Actix web server with shared AppState, exposing HTTP endpoints for browser-based wiki generation and chat.
-- [`run_analysis`](modules/cli) - Orchestrates the core pipeline: scans the repo, builds the cost-optimized index, feeds context to the Analyzer and WikiBuilder, and generates documentation.
+- [`cmd_cache_clear`](modules/cli) - Purges the local caching layer storing intermediate analysis and LLM responses.
+- [`cmd_chat`](modules/cli) - Starts an interactive REPL session with the LLM, injecting retrieved code context into prompts.
+- [`cmd_config`](modules/cli) - Manages persistent configuration, including model resolution and credential storage.
+- [`cmd_index`](modules/cli) - Builds or refreshes the semantic index used for RAG-based code retrieval.
+- [`cmd_map`](modules/cli) - Generates and outputs a dependency visualization or summary for a specified project path.
+- [`cmd_scan`](modules/cli) - Scans a directory tree, collects file metadata, and produces a structured scan report.
+- [`cmd_serve`](modules/cli) - Initializes and runs an asynchronous HTTP server to expose the generated wiki and API endpoints.
+- [`run_analysis`](modules/cli) - Orchestrates the core workflow: loads project context, formats prompts, queries the LLM, and constructs wiki pages.
 
 ### [core](modules/core)
 
@@ -86,20 +88,21 @@
 
 ### [export](modules/export)
 
-- [`export_html`](modules/export) - Orchestrates the full HTML generation pipeline, writing rendered pages to the specified output path.
-- [`export_json`](modules/export) - Traverses the Wiki model, serializes pages and sidebar, and writes the final JSON file.
-- [`export_markdown`](modules/export) - Main orchestrator that iterates through wiki pages, checks state, and writes only changed files.
-- [`html_escape`](modules/export) - Sanitizes raw text to prevent XSS and ensure valid HTML output.
-- [`inline_md`](modules/export) - Processes inline markdown elements within HTML context, preserving formatting while sanitizing output.
-- [`load_state`](modules/export) - Reads the previous export state file to compare against current wiki contents.
-- [`markdown_to_html`](modules/export) - Converts markdown strings to HTML, resolving internal wiki links and handling cross-page references.
-- [`normalize_path`](modules/export) - Standardizes relative paths for consistent link resolution across generated pages.
-- [`readme_text`](modules/export) - Generates the root README.md file from the wiki root node.
-- [`save_state`](modules/export) - Writes updated state and page hashes after a successful export run.
-- [`serialize_sidebar`](modules/export) - Recursively flattens the sidebar tree into a JSON-compatible vector of entries.
-- [`sidebar_text`](modules/export) - Generates the markdown-formatted navigation sidebar.
-- [`write_if_changed`](modules/export) - Compares new content against existing files and disk state, skipping writes if identical.
-- [`write_site_loader`](modules/export) - Writes the INDEX_HTML file to the target directory, optionally customizing the title.
+- [`export_html`](modules/export) - Main entry point; orchestrates HTML generation and writes files to disk.
+- [`export_json`](modules/export) - Traverses the wiki and writes serialized JSON to the target path.
+- [`export_markdown`](modules/export) - Iterates pages, applies change detection, and writes markdown files.
+- [`html_escape`](modules/export) - Prevents XSS by escaping special characters.
+- [`inline_md`](modules/export) - Processes inline markdown snippets within larger documents.
+- [`load_state`](modules/export) - Reads and deserializes the previous export state.
+- [`markdown_to_html`](modules/export) - Parses markdown strings into HTML, resolving cross-page links.
+- [`normalize_path`](modules/export) - Sanitizes and standardizes relative paths for HTML anchors.
+- [`readme_text`](modules/export) - Creates overview markdown for the repository root.
+- [`save_state`](modules/export) - Writes updated export metadata to disk.
+- [`serialize_sidebar`](modules/export) - Recursively flattens the sidebar tree into a JSON-compatible array.
+- [`sidebar_text`](modules/export) - Generates navigation markdown blocks.
+- [`strip_md_from_internal_links`](modules/export) - Removes raw markdown syntax from links to ensure renderer compatibility.
+- [`write_if_changed`](modules/export) - Performs atomic writes only when content differs from existing files.
+- [`write_site_loader`](modules/export) - Writes the index file to the target directory.
 
 ### [frontend](modules/frontend)
 
@@ -250,6 +253,10 @@
 - [`ConfigFile::load`](modules/core) - Deserializes and validates configuration from disk into a Config struct.
 - [`ConfigFile::save`](modules/core) - Serializes current configuration state back to disk atomically.
 
+### [export](modules/export)
+
+- [`eq`](modules/export) - Compares two PageState instances for equality.
+
 ### [graph](modules/graph)
 
 - [`build_from_project`](modules/graph) - Parses ProjectContext to extract imports using language-specific regex patterns and constructs the dependency graph.
@@ -292,7 +299,7 @@
 
 ### [cli](modules/cli)
 
-- [`Cli`](modules/cli) - Root clap struct defining the top-level CLI interface and routing to subcommands.
+- [`Cli`](modules/cli) - Root structure defining the top-level CLI schema parsed by clap.
 
 ### [core](modules/core)
 
@@ -309,12 +316,12 @@
 
 ### [export](modules/export)
 
-- [`ExportSummary`](modules/export) - Tracks metrics for the export run: files written, kept unchanged, and removed.
-- [`JsonExport`](modules/export) - Top-level JSON container holding project metadata, serialized pages, and navigation sidebar.
-- [`PageEntry`](modules/export) - Represents a single wiki page with its ID, title, markdown content, parent relationship, and sort order.
-- [`PageState`](modules/export) - Stores the hash of inputs for a specific page to determine if regeneration is needed.
-- [`SidebarEntry`](modules/export) - Mirrors the Wiki sidebar hierarchy for JSON-based navigation structures.
-- [`StateFile`](modules/export) - Persists version, model metadata, and per-page input hashes to enable change detection.
+- [`ExportSummary`](modules/export) - Tracks counts of written, kept, and removed files.
+- [`JsonExport`](modules/export) - Root container holding project name, pages, and sidebar data.
+- [`PageEntry`](modules/export) - Represents a single documentation page with metadata and content.
+- [`PageState`](modules/export) - Caches input hashes per page to detect modifications.
+- [`SidebarEntry`](modules/export) - Models navigation nodes with hierarchical children.
+- [`StateFile`](modules/export) - Persists export metadata including model, language, and page states.
 
 ### [graph](modules/graph)
 

@@ -1,44 +1,37 @@
 # RepoWiki
 
-> Generates structured wiki documentation for any codebase using LLMs and indexed analysis.
+> Rust tool generating structured wiki docs for codebases using indexed LLM analysis.
 
-RepoWiki is a Rust-based tool that automatically generates comprehensive wiki documentation for software repositories. It replaces raw source code feeding into large language models with a pre-indexed analysis of symbols, imports, and dependency graphs, which drastically reduces token usage while maintaining accuracy.
+RepoWiki is a Rust rewrite of an original Python project designed to automatically generate comprehensive wiki documentation for software repositories. It operates through a terminal or built-in web server, producing Markdown, HTML, or JSON output without external runtimes or Docker containers.
 
-The system scans local directories or GitHub repositories, extracts structural metadata, and uses configurable LLM providers to produce module-level documentation, architecture diagrams, and cross-linked pages. It supports multiple output formats including Markdown, HTML, and JSON, and includes an incremental caching system to avoid redundant processing.
+The architecture replaces raw source ingestion with a deterministic pre-indexing step that extracts symbols, imports, and dependency graphs. This structured index feeds language models, reducing token consumption by roughly 85 percent per module while keeping descriptions grounded in actual code.
 
-A companion web interface built with React and Vite provides interactive navigation, real-time chat about the codebase, and Mermaid diagram rendering. The entire backend runs as a single static binary with zero runtime dependencies, making it fast to deploy and run locally.
+It supports six programming languages, respects .gitignore rules, caches LLM responses in a local SQLite database, and includes auto-generated Mermaid diagrams, PageRank-based reading paths, and cross-linked symbol references.
 
 ## Tech Stack
 
 - **Rust** 1.75+ (language)
+- **TypeScript** 6.0.2 (language)
 - **Axum** 0.8 (framework)
-- **Tokio** 1 (async runtime)
-- **Rusqlite** 0.32 (database)
-- **Petgraph** 0.7 (graph library)
-- **React** 19.2.5 (frontend framework)
-- **TypeScript** 6.0.2 (frontend language)
-- **Vite** 8.0.8 (build tool)
-- **Tailwind CSS** 4.2.2 (styling)
-- **Mermaid** 11.14.0 (diagramming)
-- **Shiki** 3.23.0 (syntax highlighting)
-- **Zustand** 5.0.12 (state management)
-- **Clap** 4 (CLI parser)
-- **Reqwest** 0.12 (HTTP client)
+- **Tokio** 1 (runtime)
+- **SQLite** bundled (database)
+- **Vite** 8.0.8 (build_tool)
+- **React** 19.2.5 (library)
 
 ## Key Features
 
-- Indexed analysis that cuts LLM token costs by ~85% per module
-- Structured wiki generation with auto-detected architecture and Mermaid diagrams
-- Cross-linked pages with automatic symbol and file path linking
-- Global symbol index grouped by kind and module
-- Incremental re-runs that skip unchanged pages using state tracking
-- Support for six programming languages including Python, JS/TS, Go, Rust, Java, and C/C++
-- Web interface with real-time chat and interactive navigation
-- Single static binary deployment with zero runtime dependencies
+- Indexed analysis cuts LLM token costs by approximately 85 percent
+- Single static binary with zero runtime dependencies
+- Supports Python, JS/TS, Go, Rust, Java, and C/C++
+- Auto-generated Mermaid architecture diagrams and PageRank reading paths
+- Cross-linked symbol pages and relative navigation in exports
+- Incremental re-runs with local SQLite caching
+- CLI and web server interfaces with WebSocket chat support
 
 ## Getting Started
 
-1. Clone the repository and navigate to the project directory.
-2. Build the release binary using cargo build --release.
-3. Set your LLM provider API key via environment variable or repowiki config set api_key <key>.
-4. Run repowiki scan ./path-to-project to generate documentation.
+1. Clone the repository and navigate to the root directory.
+2. Install the Rust toolchain if not already present.
+3. Run cargo build --release to compile the binary.
+4. Set an LLM provider API key via environment variable or repowiki config set api_key.
+5. Execute repowiki scan <path_or_url> to generate documentation.

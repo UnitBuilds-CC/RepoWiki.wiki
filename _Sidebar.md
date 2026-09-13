@@ -5,8 +5,8 @@
 - **Modules**
   - [frontend](modules/frontend)
   - [server](modules/server)
-  - [root](modules/root)
   - [export](modules/export)
+  - [root](modules/root)
   - [index](modules/index)
   - [core](modules/core)
   - [ingest](modules/ingest)
