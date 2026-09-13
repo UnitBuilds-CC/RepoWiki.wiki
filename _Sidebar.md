@@ -1,6 +1,6 @@
 # RepoWiki
 
-- [Overview](index)
+- [Overview](Home)
 - [Architecture](architecture)
 - **Modules**
   - [frontend](modules/frontend)
